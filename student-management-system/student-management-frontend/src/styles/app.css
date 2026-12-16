@@ -1,0 +1,975 @@
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    background: #f4f7fb;
+    color: #1f2937;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   NAVBAR
+========================================================= */
+
+.app-navbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e8edf3;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    min-height: 70px;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 800;
+    color: #172033;
+    padding: 0;
+}
+
+.app-brand span span {
+    color: #2563eb;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    background: #eff6ff;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.nav-dashboard-btn {
+    color: #4b5563;
+    font-weight: 600;
+}
+
+.nav-dashboard-btn:hover {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+.nav-admin-btn {
+    color: #7c3aed;
+    font-weight: 600;
+}
+
+.nav-admin-btn:hover {
+    background: #f5f3ff;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.user-name {
+    font-weight: 700;
+    font-size: 14px;
+}
+
+/* Small role label under the username in the navbar.
+   Navbar.jsx applies this dynamically:
+   `user-role ${isAdmin ? "admin-role" : "user-role"}` */
+.user-role {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7a8499;
+}
+
+.admin-role {
+    color: #7c3aed;
+}
+
+.logout-btn {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   LOGIN / REGISTER
+========================================================= */
+
+.auth-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(
+            circle at 10% 10%,
+            rgba(37, 99, 235, 0.16),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 90%,
+            rgba(124, 58, 237, 0.14),
+            transparent 30%
+        ),
+        #f5f7fb;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-card {
+    width: min(430px, calc(100% - 30px));
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #e8edf3;
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.1);
+    position: relative;
+    z-index: 2;
+}
+
+.app-logo {
+    width: 62px;
+    height: 62px;
+    background: #eff6ff;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 31px;
+    margin: auto;
+}
+
+.auth-card .form-control {
+    border-color: #dfe4eb;
+    border-radius: 10px;
+}
+
+.auth-card .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.auth-card .btn-primary {
+    border-radius: 10px;
+    background: #2563eb;
+    border-color: #2563eb;
+    font-weight: 700;
+}
+
+.auth-card .btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.auth-background-shape {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(1px);
+}
+
+.shape-one {
+    width: 300px;
+    height: 300px;
+    background: rgba(37, 99, 235, 0.08);
+    top: -100px;
+    left: -100px;
+}
+
+.shape-two {
+    width: 350px;
+    height: 350px;
+    background: rgba(124, 58, 237, 0.08);
+    bottom: -150px;
+    right: -100px;
+}
+
+
+/* =========================================================
+   DASHBOARD
+========================================================= */
+
+.dashboard-page {
+    min-height: 100vh;
+    background: #f5f7fb;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dashboard-title {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    color: #172033;
+}
+
+.dashboard-subtitle {
+    color: #7a8499;
+    margin-bottom: 0;
+}
+
+.add-student-btn {
+    background: #2563eb;
+    color: white;
+    padding: 11px 20px;
+    font-weight: 600;
+    border-radius: 10px;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+}
+
+.add-student-btn:hover {
+    background: #1d4ed8;
+    color: white;
+}
+
+
+/* =========================================================
+   DASHBOARD STATISTICS
+========================================================= */
+
+.stat-card {
+    background: #ffffff;
+    border: 1px solid #edf0f5;
+    border-radius: 16px;
+    padding: 22px;
+    min-height: 125px;
+
+    display: flex;
+    align-items: center;
+    gap: 17px;
+
+    box-shadow: 0 5px 20px rgba(30, 50, 80, 0.06);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 28px rgba(30, 50, 80, 0.10);
+}
+
+
+.stat-icon {
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 25px;
+}
+
+
+.student-stat-icon {
+    background: #eff6ff;
+}
+
+
+.age-stat-icon {
+    background: #f5f3ff;
+}
+
+
+.role-stat-icon {
+    background: #ecfdf5;
+}
+
+
+.users-stat-icon {
+    background: #fff7ed;
+}
+
+
+.stat-label {
+    color: #7a8499;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    margin-bottom: 3px;
+}
+
+
+.stat-value {
+    color: #172033;
+
+    font-size: 27px;
+    line-height: 1.2;
+
+    font-weight: 800;
+}
+
+
+.stat-role-value {
+    font-size: 21px;
+}
+
+
+.stat-description {
+    color: #9aa3b1;
+
+    font-size: 12px;
+
+    margin-top: 3px;
+}
+
+
+/* =========================================================
+   WELCOME CARD
+========================================================= */
+
+.welcome-card {
+    background: white;
+    border-radius: 16px;
+    padding: 22px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 5px 20px rgba(30, 50, 80, 0.06);
+    border: 1px solid #edf0f5;
+    color: #172033;
+}
+
+.welcome-card h4 {
+    margin: 0 0 5px;
+    font-weight: 700;
+}
+
+.welcome-card p {
+    margin: 0;
+    color: #7a8499;
+}
+
+.role-badge {
+    display: inline-block;
+    background: #eaf2ff;
+    color: #1769e0;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+
+/* =========================================================
+   STUDENT RECORDS CARD
+========================================================= */
+
+.student-records-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(30, 50, 80, 0.07);
+    border: 1px solid #edf0f5;
+}
+
+.student-records-header {
+    padding: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.student-records-header h4 {
+    margin: 0;
+    font-weight: 700;
+    color: #172033;
+}
+
+.student-records-header p {
+    margin: 5px 0 0;
+    color: #8a94a8;
+    font-size: 14px;
+}
+
+.search-container {
+    display: flex;
+    gap: 10px;
+    width: 400px;
+}
+
+.search-container input {
+    border-radius: 9px;
+    border: 1px solid #dce1e9;
+}
+
+.search-container button {
+    border-radius: 9px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+
+/* =========================================================
+   STUDENT TABLE
+========================================================= */
+
+.student-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.student-table thead {
+    background: #f8f9fc;
+}
+
+.student-table thead th {
+    border: none;
+    padding: 17px 24px;
+    text-align: left;
+    color: #7a8499;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.student-table tbody td {
+    padding: 18px 24px;
+    border-top: 1px solid #edf0f5;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+.student-table tbody tr:hover {
+    background: #fafbfe;
+}
+
+.student-id {
+    color: #68738a;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.student-name-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+}
+
+.student-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #edf4ff;
+    color: #2168dc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: 700;
+}
+
+.age-badge {
+    background: #f2f4f7;
+    padding: 7px 12px;
+    border-radius: 8px;
+    color: #44516a;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   ACTION BUTTONS
+========================================================= */
+
+.edit-btn {
+    background: #fff7e8;
+    color: #ed8a00;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.edit-btn:hover {
+    background: #ffecc7;
+    color: #d87800;
+}
+
+.delete-btn {
+    background: #fff0f1;
+    color: #df3d4d;
+    border: none;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.delete-btn:hover {
+    background: #ffe0e3;
+    color: #c92e3d;
+}
+
+
+/* =========================================================
+   CUSTOM MODAL (Add / Edit Student)
+========================================================= */
+
+.modal-backdrop-custom {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 1040;
+}
+
+.custom-modal {
+    position: fixed;
+    width: min(500px, calc(100% - 30px));
+    background: white;
+    border-radius: 16px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1050;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+.custom-modal-header {
+    padding: 20px 22px;
+    border-bottom: 1px solid #edf0f4;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.custom-modal-header > div:first-child {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-icon {
+    width: 42px;
+    height: 42px;
+    background: #eff6ff;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-modal-header h4 {
+    margin: 0;
+    font-weight: 800;
+}
+
+.custom-modal-header p {
+    margin: 3px 0 0;
+    color: #9aa3b1;
+    font-size: 12px;
+}
+
+.modal-close {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    color: #8993a4;
+}
+
+.custom-modal-body {
+    padding: 22px;
+}
+
+.custom-modal-body label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.custom-modal-body input {
+    border-radius: 9px;
+    padding: 10px 12px;
+    border-color: #dfe4eb;
+}
+
+.custom-modal-body input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.custom-modal-footer {
+    padding: 16px 22px;
+    border-top: 1px solid #edf0f4;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .app-navbar .container {
+        padding: 10px 15px;
+    }
+
+    .app-brand {
+        font-size: 17px;
+    }
+
+    .nav-dashboard-btn,
+    .nav-admin-btn {
+        display: none;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .welcome-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .student-records-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .search-container {
+        width: 100%;
+    }
+
+    .student-table thead th,
+    .student-table tbody td {
+        padding: 12px;
+    }
+
+    .stat-card {
+        min-height: 105px;
+        padding: 18px;
+    }
+
+    .stat-value {
+        font-size: 23px;
+    }
+
+    .stat-role-value {
+        font-size: 18px;
+    }
+}
+
+@media (max-width: 500px) {
+
+    .auth-card {
+        padding: 25px 20px;
+    }
+
+    .logout-btn {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+
+    .user-avatar {
+        width: 34px;
+        height: 34px;
+    }
+
+}
+
+/* =========================================================
+   SORTABLE TABLE HEADERS
+========================================================= */
+
+.sortable-header {
+    cursor: pointer;
+    user-select: none;
+    transition: 0.2s ease;
+}
+
+.sortable-header:hover {
+    background: #eef3f9;
+    color: #2563eb !important;
+}
+
+.sortable-header {
+    white-space: nowrap;
+}
+
+/* =========================================================
+   PAGINATION
+========================================================= */
+
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.pagination-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid #dfe5ee;
+    background: #ffffff;
+    color: #475569;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.pagination-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.pagination-btn.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+}
+
+.pagination-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   ITEMS PER PAGE
+========================================================= */
+
+.items-per-page {
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #dfe5ee;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    outline: none;
+    cursor: pointer;
+}
+
+.items-per-page:focus {
+    border-color: #2563eb;
+}
+
+/* =========================================================
+   RESPONSIVE PAGINATION
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .student-record-footer {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .pagination-controls {
+        width: 100%;
+        justify-content: center;
+        order: 2;
+    }
+
+    .student-record-footer .role-indicator {
+        order: 3;
+    }
+
+}
+
+/* =========================================================
+   TOAST NOTIFICATIONS
+========================================================= */
+
+.app-toast {
+    position: fixed;
+    top: 85px;
+    right: 25px;
+    z-index: 9999;
+
+    width: 360px;
+    min-height: 75px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 14px 16px;
+
+    background: #ffffff;
+
+    border-radius: 12px;
+
+    box-shadow:
+        0 10px 35px rgba(15, 23, 42, 0.15);
+
+    border: 1px solid #e5e7eb;
+
+    animation: toastSlideIn 0.3s ease;
+}
+
+@keyframes toastSlideIn {
+
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+}
+
+.toast-icon {
+    width: 38px;
+    height: 38px;
+
+    min-width: 38px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    margin-right: 12px;
+}
+
+.toast-content {
+    flex: 1;
+}
+
+.toast-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.toast-message {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.toast-close {
+    border: none;
+    background: transparent;
+
+    font-size: 22px;
+    color: #94a3b8;
+
+    cursor: pointer;
+
+    margin-left: 8px;
+}
+
+.toast-close:hover {
+    color: #334155;
+}
+
+/* SUCCESS */
+
+.toast-success {
+    border-left: 4px solid #16a34a;
+}
+
+.toast-success .toast-icon {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+/* ERROR */
+
+.toast-error {
+    border-left: 4px solid #dc2626;
+}
+
+.toast-error .toast-icon {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+/* WARNING */
+
+.toast-warning {
+    border-left: 4px solid #d97706;
+}
+
+.toast-warning .toast-icon {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+/* INFO */
+
+.toast-info {
+    border-left: 4px solid #2563eb;
+}
+
+.toast-info .toast-icon {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+/* MOBILE */
+
+@media (max-width: 500px) {
+
+    .app-toast {
+        top: 75px;
+        left: 15px;
+        right: 15px;
+
+        width: auto;
+    }
+
+}
