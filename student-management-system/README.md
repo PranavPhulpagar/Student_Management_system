@@ -1,178 +1,128 @@
-# 🎓 Student Management System
+# Student Management System
 
-A full-stack web application to manage student records with **JWT authentication** and **role-based access control (ADMIN / USER)**. Built with Spring Boot and React.
+A full-stack student management system with JWT-based authentication and
+role-based access control (ADMIN / USER).
 
-🔗 **Live Demo:** _add your Vercel link here_
-📘 **API Docs (Swagger):** _add your Render link here_`/swagger-ui.html`
+## Tech Stack
 
----
+**Backend**
+- Java 17, Spring Boot
+- Spring Security + JWT (jjwt)
+- Spring Data JPA / Hibernate
+- MySQL
+- springdoc-openapi (Swagger UI)
+- Maven
 
-## ✨ Features
+**Frontend**
+- React (Vite)
+- React Router
+- Axios
+- Bootstrap 5
 
-**Authentication & Security**
-- Register / Login with JWT (24-hour expiry)
-- Passwords hashed with BCrypt
-- Role-based access control enforced on the backend with `@PreAuthorize`, not just hidden in the UI
-- Protected routes and admin-only routes on the frontend
-- Automatic logout on expired or invalid token (401 handling)
-- Configurable CORS, no secrets hardcoded (environment variables)
-
-**Student Management**
-- Add, edit, delete students (ADMIN only)
-- View and search students (ADMIN and USER)
-- Input validation with clean error messages
-
-**User Management (ADMIN only)**
-- View all registered users
-- Promote or demote users between USER and ADMIN
-- Delete users
-- An admin cannot change their own role or delete their own account (checked server-side)
-
-**Profile**
-- View your own account details
-- Change password (requires current password)
-
----
-
-## 🛠️ Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| Backend | Java 17, Spring Boot 3.5, Spring Security, JWT (jjwt), Spring Data JPA / Hibernate, Maven |
-| Database | MySQL |
-| API Docs | springdoc-openapi (Swagger UI) |
-| Frontend | React (Vite), React Router, Axios, Bootstrap 5 |
-| Deployment | Vercel (frontend), Render (backend, Docker), hosted MySQL |
-
----
-
-## 🔐 Roles & Permissions
-
-| Action | USER | ADMIN |
-|---|:---:|:---:|
-| Register / Login | ✅ | ✅ |
-| View & search students | ✅ | ✅ |
-| Add / edit / delete students | ❌ | ✅ |
-| View / manage users and roles | ❌ | ✅ |
-| View profile / change own password | ✅ | ✅ |
-
-New registrations are created as `USER`. An existing admin can promote them from the **Users** page.
-
----
-
-## 📡 API Endpoints
-
-| Method | Endpoint | Access | Description |
-|---|---|---|---|
-| POST | `/auth/register` | Public | Create account |
-| POST | `/auth/login` | Public | Login, returns JWT + role |
-| GET | `/students` | Authenticated | List students |
-| GET | `/students/{id}` | Authenticated | Get one student |
-| GET | `/students/search` | Authenticated | Search students |
-| POST | `/students` | ADMIN | Add student |
-| PUT | `/students/{id}` | ADMIN | Update student |
-| DELETE | `/students/{id}` | ADMIN | Delete student |
-| GET | `/users` | ADMIN | List users |
-| PUT | `/users/{id}/role` | ADMIN | Change user role |
-| DELETE | `/users/{id}` | ADMIN | Delete user |
-| GET | `/profile/me` | Authenticated | Own profile |
-| PUT | `/profile/change-password` | Authenticated | Change own password |
-
-Full interactive docs are available at `/swagger-ui.html`.
-
----
-
-## 📁 Project Structure
+## Project Structure
 
 ```
-Student_Management_system/
-├── student-management-system/      # Spring Boot backend
-│   └── src/main/java/.../
-│       ├── controller/             # REST controllers
-│       ├── service/                # Business logic
-│       ├── repository/             # JPA repositories
-│       ├── entity/                 # JPA entities
-│       ├── dto/                    # Request/response DTOs
-│       ├── security/               # JWT filter, service, roles
-│       ├── config/                 # Security + CORS config
-│       └── exception/              # Global exception handler
-└── student-management-frontend/    # React frontend
-    └── src/
-        ├── pages/                  # Login, Register, Dashboard, Users, Profile
-        ├── components/             # Navbar, StudentTable, StudentForm
-        ├── services/               # API calls
-        └── api/axios.js            # Axios instance + interceptors
+student-management-system/
+├── student-management-system/     # Spring Boot backend
+└── student-management-frontend/   # React frontend
 ```
 
----
+## What Was Fixed
 
-## 🚀 Run Locally
+- **Duplicate table / broken Add & Edit on the admin dashboard** —
+  `StudentForm.jsx` was accidentally a copy of `StudentTable.jsx` instead of
+  an actual form. Replaced it with a real add/edit modal wired to
+  `addStudent` / `updateStudent`.
+- **Admin buttons (Edit/Delete/Add Student) missing after login** — the real
+  cause: `Login.jsx` tried to read the user's role out of the JWT payload,
+  but the JWT only encodes `subject`, `issuedAt`, and `expiration` — no role
+  claim. Every login silently fell back to `role = "USER"`. Fixed to read
+  `username`/`role` directly from the login response body, which the backend
+  already returns correctly.
+- Externalized DB credentials, JWT secret, server port, and allowed CORS
+  origins to environment variables so the same code runs locally and in
+  production without edits.
+- Made the frontend's API base URL configurable via `VITE_API_BASE_URL`.
 
-**Prerequisites:** Java 17, Node.js 18+, MySQL
+## Running Locally
 
-**1. Database**
-```sql
-CREATE DATABASE studentmanagement;
+**Backend**
 ```
-
-**2. Backend**
-```bash
 cd student-management-system
+# create a local MySQL database named `studentmanagement`
 ./mvnw spring-boot:run
 ```
-Runs on `http://localhost:8082`. By default it connects to MySQL at `localhost:3306` with user `root` / password `root`. Change this in `src/main/resources/application.properties` or via environment variables.
+Runs on `http://localhost:8082` by default. Swagger UI:
+`http://localhost:8082/swagger-ui.html`.
 
-**3. Frontend**
-```bash
+**Frontend**
+```
 cd student-management-frontend
 npm install
 npm run dev
 ```
-Runs on `http://localhost:5173`.
+Runs on `http://localhost:5173` and talks to `http://localhost:8082` by
+default (no `.env` needed locally).
 
-**4. Create your first admin**
+## Deployment
 
-Register an account in the app, then run:
-```sql
-UPDATE users SET role = 'ADMIN' WHERE username = 'yourusername';
-```
-Log out and log in again to get admin access.
+Vercel hosts static/serverless frontends — it does not run a persistent
+Spring Boot JVM process. So this project deploys as **two separate services**:
 
----
+### 1. Backend → Render (or Railway / Fly.io)
 
-## ☁️ Deployment
+1. Push this repo to GitHub.
+2. On Render: New → Web Service → point at the repo, root directory
+   `student-management-system`. Render will detect the `Dockerfile`
+   automatically.
+3. Add environment variables:
+   - `DB_URL` (e.g. `jdbc:mysql://<host>:3306/<db>` from a hosted MySQL —
+     Railway MySQL, Aiven, or PlanetScale all have free tiers)
+   - `DB_USERNAME`, `DB_PASSWORD`
+   - `JWT_SECRET` — a long random string
+   - `CORS_ALLOWED_ORIGINS` — your Vercel frontend URL, added after step 2
+     below (e.g. `https://your-app.vercel.app`)
+4. Deploy. Note the resulting backend URL, e.g.
+   `https://student-management-backend.onrender.com`.
 
-Vercel cannot run a Spring Boot server, so the app is deployed as two services.
+### 2. Frontend → Vercel
 
-**Backend → Render** (Root Directory: `student-management-system`, uses the included `Dockerfile`)
+1. On Vercel: New Project → import the repo → set **Root Directory** to
+   `student-management-frontend`.
+2. Framework preset: Vite (auto-detected).
+3. Add environment variable:
+   - `VITE_API_BASE_URL` = your Render backend URL from above
+4. Deploy. `vercel.json` is already included so client-side routes
+   (`/dashboard`, `/register`, etc.) resolve correctly on refresh.
 
-| Variable | Purpose |
-|---|---|
-| `DB_URL` | e.g. `jdbc:mysql://host:3306/dbname` |
-| `DB_USERNAME` / `DB_PASSWORD` | Database credentials |
-| `JWT_SECRET` | Long random string |
-| `CORS_ALLOWED_ORIGINS` | Your Vercel URL |
+### 3. Close the loop
 
-**Frontend → Vercel** (Root Directory: `student-management-frontend`)
+Once the frontend is live, go back to Render and update
+`CORS_ALLOWED_ORIGINS` to include the real Vercel URL, then redeploy the
+backend.
 
-| Variable | Purpose |
-|---|---|
-| `VITE_API_BASE_URL` | Your Render backend URL |
+## User Management (Admin)
 
-`vercel.json` is included so client-side routes work on refresh.
+Admins can view all accounts, promote/demote roles, and delete accounts
+from `/users` in the app (the "👥 Users" nav link). Backed by:
+- `GET /users`, `PUT /users/{id}/role`, `DELETE /users/{id}` — all
+  `@PreAuthorize("hasRole('ADMIN')")`.
+- An admin cannot change their own role or delete their own account
+  (enforced server-side, not just hidden in the UI).
 
----
+## Profile
 
-## 🔮 Future Improvements
+Every logged-in user can view their own account and change their
+password from `/profile` (click your avatar in the navbar). Backed by
+`GET /profile/me` and `PUT /profile/change-password`, both requiring the
+current password for confirmation.
 
-- Refresh tokens and token revocation
-- Pagination for the student list
-- Unit and integration tests
-- Dashboard statistics
+## Roles
 
----
-
-## 👤 Author
-
-**Pranav Phulpagar**
-GitHub: [@PranavPhulpagar](https://github.com/PranavPhulpagar)
+- New registrations are always created as `USER`.
+- Promote a user to `ADMIN` directly in the database:
+  ```sql
+  UPDATE users SET role = 'ADMIN' WHERE username = 'yourusername';
+  ```
+- `ADMIN` can add, edit, and delete students. `USER` has read/search access
+  only. Enforced both in the UI and on the backend via `@PreAuthorize`.

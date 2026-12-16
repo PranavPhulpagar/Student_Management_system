@@ -11,26 +11,26 @@ import {
     searchStudent
 } from "../services/studentService";
 
+
 const StudentTable = forwardRef(({ onEdit }, ref) => {
 
     const [students, setStudents] = useState([]);
     const [search, setSearch] = useState("");
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
 
-    // Pagination
-    const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(5);
 
-    // Sorting
-    const [sortField, setSortField] = useState("id");
-    const [sortDirection, setSortDirection] = useState("asc");
+    // =========================================================
+    // ROLE
+    // =========================================================
 
     const role = localStorage.getItem("role");
+
     const isAdmin = role === "ADMIN";
 
-    // =====================================================
+
+    // =========================================================
     // LOAD STUDENTS
-    // =====================================================
+    // =========================================================
 
     const loadStudents = async () => {
 
@@ -41,7 +41,6 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
             const response = await getAllStudents();
 
             setStudents(response.data);
-            setCurrentPage(1);
 
         } catch (error) {
 
@@ -52,9 +51,13 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
         } finally {
 
             setLoading(false);
-
         }
     };
+
+
+    // =========================================================
+    // INITIAL LOAD
+    // =========================================================
 
     useEffect(() => {
 
@@ -62,9 +65,10 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
 
     }, []);
 
-    // =====================================================
-    // REFRESH FROM PARENT
-    // =====================================================
+
+    // =========================================================
+    // EXPOSE REFRESH METHOD
+    // =========================================================
 
     useImperativeHandle(ref, () => ({
 
@@ -74,15 +78,14 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
 
     }));
 
-    // =====================================================
+
+    // =========================================================
     // SEARCH
-    // =====================================================
+    // =========================================================
 
     const handleSearch = async () => {
 
-        const searchText = search.trim();
-
-        if (!searchText) {
+        if (!search.trim()) {
 
             loadStudents();
 
@@ -93,10 +96,10 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
 
             setLoading(true);
 
-            const response = await searchStudent(searchText);
+            const response =
+                await searchStudent(search);
 
             setStudents(response.data);
-            setCurrentPage(1);
 
         } catch (error) {
 
@@ -110,126 +113,27 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
         }
     };
 
-    // =====================================================
-    // CLEAR SEARCH
-    // =====================================================
 
-    const handleClearSearch = () => {
-
-        setSearch("");
-
-        loadStudents();
-
-    };
-
-    // =====================================================
-    // SORT
-    // =====================================================
-
-    const handleSort = (field) => {
-
-        if (sortField === field) {
-
-            setSortDirection(
-                sortDirection === "asc"
-                    ? "desc"
-                    : "asc"
-            );
-
-        } else {
-
-            setSortField(field);
-            setSortDirection("asc");
-
-        }
-
-        setCurrentPage(1);
-
-    };
-
-    // =====================================================
-    // SORT STUDENTS
-    // =====================================================
-
-    const sortedStudents = [...students].sort((a, b) => {
-
-        let valueA = a[sortField];
-        let valueB = b[sortField];
-
-        if (typeof valueA === "string") {
-
-            valueA = valueA.toLowerCase();
-            valueB = valueB.toLowerCase();
-
-        }
-
-        if (valueA < valueB) {
-
-            return sortDirection === "asc"
-                ? -1
-                : 1;
-
-        }
-
-        if (valueA > valueB) {
-
-            return sortDirection === "asc"
-                ? 1
-                : -1;
-
-        }
-
-        return 0;
-
-    });
-
-    // =====================================================
-    // PAGINATION
-    // =====================================================
-
-    const totalPages = Math.ceil(
-        sortedStudents.length / itemsPerPage
-    );
-
-    const startIndex =
-        (currentPage - 1) * itemsPerPage;
-
-    const endIndex =
-        startIndex + itemsPerPage;
-
-    const currentStudents =
-        sortedStudents.slice(
-            startIndex,
-            endIndex
-        );
-
-    // =====================================================
-    // CHANGE ITEMS PER PAGE
-    // =====================================================
-
-    const handleItemsPerPageChange = (e) => {
-
-        setItemsPerPage(
-            Number(e.target.value)
-        );
-
-        setCurrentPage(1);
-
-    };
-
-    // =====================================================
+    // =========================================================
     // DELETE
-    // =====================================================
+    // =========================================================
 
     const handleDelete = async (id) => {
+
+        if (!isAdmin) {
+            return;
+        }
+
 
         const confirmDelete = window.confirm(
             "Are you sure you want to delete this student?"
         );
 
+
         if (!confirmDelete) {
             return;
         }
+
 
         try {
 
@@ -246,111 +150,46 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
             if (error.response?.status === 403) {
 
                 alert(
-                    "Access denied. Only ADMIN users can delete students."
+                    "Access denied. Only ADMIN can delete students."
                 );
 
             } else {
 
                 alert("Unable to delete student.");
-
             }
-
         }
     };
 
-    // =====================================================
-    // INITIAL
-    // =====================================================
-
-    const getInitial = (name) => {
-
-        if (!name) {
-            return "?";
-        }
-
-        return name
-            .charAt(0)
-            .toUpperCase();
-
-    };
-
-    // =====================================================
-    // SORT ICON
-    // =====================================================
-
-    const getSortIcon = (field) => {
-
-        if (sortField !== field) {
-            return "↕";
-        }
-
-        return sortDirection === "asc"
-            ? "↑"
-            : "↓";
-
-    };
-
-    // =====================================================
-    // PAGE NUMBERS
-    // =====================================================
-
-    const pageNumbers = [];
-
-    for (let i = 1; i <= totalPages; i++) {
-
-        pageNumbers.push(i);
-
-    }
-
-    // =====================================================
-    // RENDER
-    // =====================================================
 
     return (
 
-        <div className="student-record-card">
+        <div className="card shadow mt-4">
 
-            {/* =================================================
-                HEADER
-            ================================================= */}
+            <div className="card-body">
 
-            <div className="student-record-header">
 
-                <div>
+                {/* HEADER */}
 
-                    <h4 className="student-record-title">
-                        Student Records
+                <div className="d-flex justify-content-between align-items-center mb-3">
+
+                    <h4 className="mb-0">
+                        Students
                     </h4>
 
-                    <p className="student-record-subtitle">
 
-                        {students.length}{" "}
+                    {/* SEARCH */}
 
-                        {students.length === 1
-                            ? "record"
-                            : "records"}
-
-                    </p>
-
-                </div>
-
-                {/* SEARCH */}
-
-                <div className="student-search-area">
-
-                    <div className="student-search-box">
-
-                        <span className="search-icon">
-                            🔍
-                        </span>
+                    <div className="d-flex">
 
                         <input
                             type="text"
+                            className="form-control me-2"
                             placeholder="Search by name..."
                             value={search}
                             onChange={(e) =>
                                 setSearch(e.target.value)
                             }
+
                             onKeyDown={(e) => {
 
                                 if (e.key === "Enter") {
@@ -360,364 +199,163 @@ const StudentTable = forwardRef(({ onEdit }, ref) => {
                             }}
                         />
 
-                    </div>
-
-                    <button
-                        className="btn student-search-btn"
-                        onClick={handleSearch}
-                    >
-                        Search
-                    </button>
-
-                    {search && (
 
                         <button
-                            className="btn student-clear-btn"
-                            onClick={handleClearSearch}
+                            className="btn btn-primary"
+                            onClick={handleSearch}
                         >
-                            Clear
+                            Search
                         </button>
 
-                    )}
+                    </div>
 
                 </div>
 
-            </div>
 
-            {/* =================================================
-                TABLE
-            ================================================= */}
+                {/* TABLE */}
 
-            <div className="table-responsive">
+                <div className="table-responsive">
 
-                <table className="student-table">
+                    <table className="table table-bordered table-hover align-middle">
 
-                    <thead>
-
-                        <tr>
-
-                            <th
-                                onClick={() =>
-                                    handleSort("id")
-                                }
-                                className="sortable-header"
-                            >
-                                ID {getSortIcon("id")}
-                            </th>
-
-                            <th
-                                onClick={() =>
-                                    handleSort("name")
-                                }
-                                className="sortable-header"
-                            >
-                                STUDENT {getSortIcon("name")}
-                            </th>
-
-                            <th
-                                onClick={() =>
-                                    handleSort("age")
-                                }
-                                className="sortable-header"
-                            >
-                                AGE {getSortIcon("age")}
-                            </th>
-
-                            <th className="text-end">
-                                ACTIONS
-                            </th>
-
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        {loading ? (
+                        <thead className="table-dark">
 
                             <tr>
 
-                                <td
-                                    colSpan="4"
-                                    className="student-loading"
-                                >
+                                <th>ID</th>
 
-                                    <div className="spinner-border spinner-border-sm me-2">
-                                    </div>
+                                <th>Name</th>
 
-                                    Loading students...
+                                <th>Age</th>
 
-                                </td>
+                                <th>Actions</th>
 
                             </tr>
 
-                        ) : students.length === 0 ? (
+                        </thead>
 
-                            <tr>
 
-                                <td
-                                    colSpan="4"
-                                    className="student-empty"
-                                >
+                        <tbody>
 
-                                    <div className="empty-icon">
-                                        🎓
-                                    </div>
 
-                                    <h5>
-                                        No students found
-                                    </h5>
+                            {/* LOADING */}
 
-                                    <p>
-                                        Try searching with a
-                                        different name.
-                                    </p>
+                            {loading ? (
 
-                                </td>
+                                <tr>
 
-                            </tr>
+                                    <td
+                                        colSpan="4"
+                                        className="text-center py-4"
+                                    >
 
-                        ) : (
+                                        <div
+                                            className="spinner-border text-primary"
+                                            role="status"
+                                        ></div>
 
-                            currentStudents.map((student) => (
-
-                                <tr key={student.id}>
-
-                                    {/* ID */}
-
-                                    <td>
-
-                                        <span className="student-id">
-                                            #{student.id}
-                                        </span>
-
-                                    </td>
-
-                                    {/* NAME */}
-
-                                    <td>
-
-                                        <div className="student-info">
-
-                                            <div className="student-avatar">
-
-                                                {getInitial(
-                                                    student.name
-                                                )}
-
-                                            </div>
-
-                                            <div>
-
-                                                <div className="student-name">
-                                                    {student.name}
-                                                </div>
-
-                                                <div className="student-label">
-                                                    Student
-                                                </div>
-
-                                            </div>
-
+                                        <div className="mt-2">
+                                            Loading students...
                                         </div>
-
-                                    </td>
-
-                                    {/* AGE */}
-
-                                    <td>
-
-                                        <span className="age-badge">
-
-                                            {student.age}
-
-                                            <span className="age-text">
-                                                {" "}years
-                                            </span>
-
-                                        </span>
-
-                                    </td>
-
-                                    {/* ACTIONS */}
-
-                                    <td className="text-end">
-
-                                        {isAdmin ? (
-
-                                            <>
-
-                                                <button
-                                                    className="btn btn-sm student-edit-btn"
-                                                    onClick={() =>
-                                                        onEdit(student)
-                                                    }
-                                                >
-                                                    ✏️ Edit
-                                                </button>
-
-                                                <button
-                                                    className="btn btn-sm student-delete-btn"
-                                                    onClick={() =>
-                                                        handleDelete(
-                                                            student.id
-                                                        )
-                                                    }
-                                                >
-                                                    🗑 Delete
-                                                </button>
-
-                                            </>
-
-                                        ) : (
-
-                                            <span className="view-only-badge">
-                                                🔒 View only
-                                            </span>
-
-                                        )}
 
                                     </td>
 
                                 </tr>
 
-                            ))
+                            ) : students.length === 0 ? (
 
-                        )}
+                                /* NO STUDENTS */
 
-                    </tbody>
+                                <tr>
 
-                </table>
+                                    <td
+                                        colSpan="4"
+                                        className="text-center"
+                                    >
+                                        No students found
+                                    </td>
 
-            </div>
+                                </tr>
 
-            {/* =================================================
-                PAGINATION FOOTER
-            ================================================= */}
+                            ) : (
 
-            {!loading && students.length > 0 && (
+                                /* STUDENTS */
 
-                <div className="student-record-footer">
+                                students.map((student) => (
 
-                    <div>
+                                    <tr key={student.id}>
 
-                        Showing{" "}
+                                        <td>
+                                            {student.id}
+                                        </td>
 
-                        <strong>
-                            {startIndex + 1}
-                        </strong>
+                                        <td>
+                                            {student.name}
+                                        </td>
 
-                        {" - "}
+                                        <td>
+                                            {student.age}
+                                        </td>
 
-                        <strong>
-                            {Math.min(
-                                endIndex,
-                                sortedStudents.length
+
+                                        {/* ACTIONS */}
+
+                                        <td>
+
+                                            {isAdmin ? (
+
+                                                <>
+
+                                                    <button
+                                                        className="btn btn-warning btn-sm me-2"
+                                                        onClick={() =>
+                                                            onEdit(student)
+                                                        }
+                                                    >
+                                                        Edit
+                                                    </button>
+
+
+                                                    <button
+                                                        className="btn btn-danger btn-sm"
+                                                        onClick={() =>
+                                                            handleDelete(
+                                                                student.id
+                                                            )
+                                                        }
+                                                    >
+                                                        Delete
+                                                    </button>
+
+                                                </>
+
+                                            ) : (
+
+                                                <span className="text-muted">
+                                                    View only
+                                                </span>
+
+                                            )}
+
+                                        </td>
+
+                                    </tr>
+
+                                ))
+
                             )}
-                        </strong>
 
-                        {" "}of{" "}
+                        </tbody>
 
-                        <strong>
-                            {sortedStudents.length}
-                        </strong>
-
-                    </div>
-
-                    <div className="pagination-controls">
-
-                        {/* ITEMS PER PAGE */}
-
-                        <select
-                            className="items-per-page"
-                            value={itemsPerPage}
-                            onChange={
-                                handleItemsPerPageChange
-                            }
-                        >
-
-                            <option value="5">
-                                5 / page
-                            </option>
-
-                            <option value="10">
-                                10 / page
-                            </option>
-
-                            <option value="20">
-                                20 / page
-                            </option>
-
-                        </select>
-
-                        {/* PREVIOUS */}
-
-                        <button
-                            className="pagination-btn"
-                            disabled={currentPage === 1}
-                            onClick={() =>
-                                setCurrentPage(
-                                    currentPage - 1
-                                )
-                            }
-                        >
-                            ‹
-                        </button>
-
-                        {/* PAGE NUMBERS */}
-
-                        {pageNumbers.map((page) => (
-
-                            <button
-                                key={page}
-                                className={`pagination-btn ${
-                                    currentPage === page
-                                        ? "active"
-                                        : ""
-                                }`}
-                                onClick={() =>
-                                    setCurrentPage(page)
-                                }
-                            >
-                                {page}
-                            </button>
-
-                        ))}
-
-                        {/* NEXT */}
-
-                        <button
-                            className="pagination-btn"
-                            disabled={
-                                currentPage === totalPages
-                            }
-                            onClick={() =>
-                                setCurrentPage(
-                                    currentPage + 1
-                                )
-                            }
-                        >
-                            ›
-                        </button>
-
-                    </div>
-
-                    <div className="role-indicator">
-
-                        {isAdmin
-                            ? "🛡️ ADMIN access"
-                            : "👁️ Read-only access"}
-
-                    </div>
+                    </table>
 
                 </div>
 
-            )}
+            </div>
 
         </div>
-
     );
-
 });
 
-export default StudentTable;
+
+export default StudentTable;    
